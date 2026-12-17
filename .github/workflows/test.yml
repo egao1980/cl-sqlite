@@ -1,0 +1,64 @@
+name: test
+
+# Fork CI: Rove tests for the finalize fix (sqlite-tests/finalize).
+on:
+  push:
+    branches: [cl-stack]
+  pull_request:
+    branches: [cl-stack]
+  workflow_dispatch:
+
+env:
+  SBCL_VERSION: 2.6.7
+  ROSWELL_VERSION: "26.02.116"
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  # macOS: self-hosted first, hosted backup (cl-repository#253).
+  route:
+    runs-on: ubuntu-latest
+    outputs:
+      map: ${{ steps.mac.outputs.map }}
+    steps:
+      - id: mac
+        uses: egao1980/cl-repository/.github/actions/macos-runner@main
+        with:
+          mode: ${{ vars.SELF_HOSTED_MACOS }}
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.map)[matrix.os] || matrix.os }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: egao1980/cl-repository/.github/actions/setup-lisp@main
+        with:
+          sbcl-version: ${{ env.SBCL_VERSION }}
+          roswell-version: ${{ env.ROSWELL_VERSION }}
+      - name: Install SQLite (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+          elif command -v brew >/dev/null 2>&1; then
+            brew list sqlite >/dev/null 2>&1 || brew install sqlite
+          fi
+      - name: Install SQLite (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: choco install sqlite -y --no-progress
+      - uses: egao1980/cl-repository/.github/actions/ci@main
+        with:
+          phase: install
+          system: sqlite-tests/finalize
+      - uses: egao1980/cl-repository/.github/actions/ci@main
+        with:
+          phase: test
+          system: sqlite-tests/finalize
