@@ -4,7 +4,7 @@ Fork of [TeMPOraL/cl-sqlite](https://github.com/TeMPOraL/cl-sqlite) used by cl-s
 
 - Branch `cl-stack` = upstream `master` `be2fcc1` (0.2.1) + one fix. Version **0.2.1.1**.
 - Fix: `prepare-statement` on SQL with more than one statement finalizes the statement it made before it signals, so `disconnect` no longer fails with BUSY.
-- Upstream: UPSTREAM-LINK-PENDING (issue and PR not posted yet). Branch `finalize-on-multi-statement` is the clean upstream PR head.
+- Upstream: issue [TeMPOraL/cl-sqlite#25](https://github.com/TeMPOraL/cl-sqlite/issues/25), PR [TeMPOraL/cl-sqlite#26](https://github.com/TeMPOraL/cl-sqlite/pull/26) (posted 2026-12-17). Branch `finalize-on-multi-statement` is that PR's head.
 - Tests: upstream FiveAM suite (`sqlite-tests`) + fork-only Rove system `sqlite-tests/finalize` (CI: `.github/workflows/test.yml`).
 - Published to `ghcr.io/egao1980/cl-systems/sqlite` through the `imports/sqlite` pin in egao1980/cl-stack-systems.
-- When upstream merges the fix: pin upstream there again and archive this fork.
+- When upstream merges TeMPOraL/cl-sqlite#26: pin upstream there again and drop this fork (archive it).
