@@ -17,3 +17,13 @@
   (let ((db (sqlite:connect ":memory:")))
     (sqlite:prepare-statement db "SELECT 1")
     (ok (disconnect-ok-p db))))
+
+(deftest evict-at-capacity
+  ;; ABCL's internal run time can exceed MOST-POSITIVE-FIXNUM.
+  (let* ((evicted nil)
+         (cache (make-instance 'sqlite.cache:mru-cache :cache-size 1
+                                                       :destructor (lambda (object) (push object evicted)))))
+    (sqlite.cache:put-to-cache cache :first 1)
+    (sqlite.cache:put-to-cache cache :second 2)
+    (ok (equal '(1) evicted))
+    (ok (eql 2 (sqlite.cache:get-from-cache cache :second)))))

@@ -35,7 +35,7 @@
 (defun pop-from-cache (cache)
   (let ((id (iter (for (id time) in-hashtable (last-access-time-table cache))
                   (when (not (zerop (length (the vector (gethash id (objects-table cache))))))
-                    (finding id minimizing (the fixnum time))))))
+                    (finding id minimizing time)))))
     (let ((object (vector-pop (gethash id (objects-table cache)))))
       (funcall (destructor cache) object)))
   (remove-empty-objects-stacks cache)
