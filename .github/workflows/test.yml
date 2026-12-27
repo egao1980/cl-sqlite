@@ -41,19 +41,7 @@ jobs:
         with:
           sbcl-version: ${{ env.SBCL_VERSION }}
           roswell-version: ${{ env.ROSWELL_VERSION }}
-      - name: Install SQLite (Unix)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          if command -v apt-get >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y libsqlite3-dev
-          elif command -v brew >/dev/null 2>&1; then
-            brew list sqlite >/dev/null 2>&1 || brew install sqlite
-          fi
-      - name: Install SQLite (Windows)
-        if: runner.os == 'Windows'
-        shell: bash
-        run: choco install sqlite -y --no-progress
+      # no SQLite installed here: cl-stack-sqlite brings the library
       - uses: egao1980/cl-repository/.github/actions/ci@main
         with:
           phase: install
