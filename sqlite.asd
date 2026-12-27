@@ -6,14 +6,15 @@
   :homepage "https://common-lisp.net/project/cl-sqlite/"
   :source-control (:git "git@github.com:TeMPOraL/cl-sqlite.git")
   :bug-tracker "https://github.com/TeMPOraL/cl-sqlite/issues"
-  :version "0.2.1.2"
+  :version "0.2.1.3"
   :license "Public Domain"
 
   :components ((:file "sqlite-ffi")
                (:file "cache")
                (:file "sqlite" :depends-on ("sqlite-ffi" "cache")))
 
-  :depends-on (:iterate :cffi)
+  ;; Fork: cl-stack-sqlite brings and loads the library on every platform.
+  :depends-on (:iterate :cffi (:version "cl-stack-sqlite" "3.55.0.1"))
 
   :in-order-to ((test-op (load-op sqlite-tests))))
 
